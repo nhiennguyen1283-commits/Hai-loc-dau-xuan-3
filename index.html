@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hái Lộc Đầu Năm - Ngữ Văn 9</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&display=swap');
+
+        body {
+            font-family: 'Baloo 2', cursive;
+            background-color: #991b1b;
+            /* Thêm pattern họa tiết truyền thống nhẹ nhàng */
+            background-image: 
+                radial-gradient(circle at center, rgba(220, 38, 38, 0.8) 0%, rgba(127, 29, 29, 0.95) 100%),
+                url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 20.5V18H0v-2h20v-2H0v-2h20v-2H0V8h20V6H0V4h20V2H0V0h22v20h2V0h2v20h2V0h2v20h2V0h2v20h2V0h2v20h2v2H20v-1.5zM0 20h2v20H0V20zm4 0h2v20H4V20zm4 0h2v20H8V20zm4 0h2v20h-2V20zm4 0h2v20h-2V20zm4 4h20v2H20v-2zm0 4h20v2H20v-2zm0 4h20v2H20v-2zm0 4h20v2H20v-2z' fill='%23ffffff' fill-opacity='0.03' fill-rule='evenodd'/%3E%3C/svg%3E");
+            color: white;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* Hiệu ứng rung khi trả lời sai */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            50% { transform: translateX(10px); }
+            75% { transform: translateX(-10px); }
+        }
+        .shake { animation: shake 0.4s ease-in-out; }
+
+        /* Hiệu ứng nhấp nháy cho lì xì */
+        @keyframes float {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-10px) scale(1.05); }
+        }
+        .lixi-item {
+            animation: float 3s ease-in-out infinite;
+            transition: all 0.3s ease;
+        }
+        .lixi-item:hover {
+            transform: scale(1.1) rotate(5deg) !important;
+            filter: brightness(1.2);
+            cursor: pointer;
+        }
+        .lixi-opened {
+            opacity: 0.4;
+            pointer-events: none;
+            filter: grayscale(100%);
+        }
+
+        /* Nền hoa mai/đào rơi */
+        .flower {
+            position: absolute;
+            background-size: contain;
+            background-repeat: no-repeat;
+            opacity: 0.85;
+            pointer-events: none;
+            animation: fall linear infinite;
+        }
+        .flower.mai {
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='50' cy='20' r='20' fill='%23FDE047'/%3E%3Ccircle cx='80' cy='40' r='20' fill='%23FDE047'/%3E%3Ccircle cx='70' cy='75' r='20' fill='%23FDE047'/%3E%3Ccircle cx='30' cy='75' r='20' fill='%23FDE047'/%3E%3Ccircle cx='20' cy='40' r='20' fill='%23FDE047'/%3E%3Ccircle cx='50' cy='50' r='15' fill='%23EA580C'/%3E%3C/svg%3E");
+        }
+        .flower.dao {
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='50' cy='20' r='20' fill='%23F9A8D4'/%3E%3Ccircle cx='80' cy='40' r='20' fill='%23F9A8D4'/%3E%3Ccircle cx='70' cy='75' r='20' fill='%23F9A8D4'/%3E%3Ccircle cx='30' cy='75' r='20' fill='%23F9A8D4'/%3E%3Ccircle cx='20' cy='40' r='20' fill='%23F9A8D4'/%3E%3Ccircle cx='50' cy='50' r='15' fill='%23BE185D'/%3E%3C/svg%3E");
+        }
+        
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg) scale(1); }
+            50% { transform: translateY(50vh) rotate(180deg) scale(1.2); }
+            100% { transform: translateY(110vh) rotate(360deg) scale(1); }
+        }
+
+        /* Tùy chỉnh thanh cuộn */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #7f1d1d; }
+        ::-webkit-scrollbar-thumb { background: #fde047; border-radius: 4px; }
+        
+        #confetti-canvas {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center relative">
+
+    <!-- Nền cành đào/mai tĩnh trang trí các góc -->
+    <div class="fixed inset-0 pointer-events-none -z-20 overflow-hidden">
+        <!-- Cành Đào góc trên trái -->
+        <svg class="absolute top-0 left-0 w-64 md:w-96 opacity-60 drop-shadow-lg transform -translate-x-4 -translate-y-4" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0,0 Q50,50 150,100 T200,180" fill="none" stroke="#5c2e0e" stroke-width="6" stroke-linecap="round"/>
+            <path d="M50,50 Q80,20 120,30" fill="none" stroke="#5c2e0e" stroke-width="4" stroke-linecap="round"/>
+            <path d="M100,75 Q120,100 130,140" fill="none" stroke="#5c2e0e" stroke-width="3" stroke-linecap="round"/>
+            <g fill="#F9A8D4"><circle cx="60" cy="40" r="12"/><circle cx="120" cy="30" r="14"/><circle cx="150" cy="100" r="16"/><circle cx="130" cy="140" r="12"/><circle cx="180" cy="160" r="14"/></g>
+            <g fill="#BE185D"><circle cx="60" cy="40" r="5"/><circle cx="120" cy="30" r="6"/><circle cx="150" cy="100" r="7"/><circle cx="130" cy="140" r="5"/><circle cx="180" cy="160" r="6"/></g>
+        </svg>
+
+        <!-- Cành Mai góc dưới phải -->
+        <svg class="absolute bottom-0 right-0 w-64 md:w-96 opacity-60 drop-shadow-lg transform translate-x-4 translate-y-4" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <path d="M200,200 Q150,150 50,100 T0,20" fill="none" stroke="#5c2e0e" stroke-width="6" stroke-linecap="round"/>
+            <path d="M150,150 Q120,180 80,170" fill="none" stroke="#5c2e0e" stroke-width="4" stroke-linecap="round"/>
+            <path d="M100,125 Q80,100 70,60" fill="none" stroke="#5c2e0e" stroke-width="3" stroke-linecap="round"/>
+            <g fill="#FDE047"><circle cx="140" cy="160" r="12"/><circle cx="80" cy="170" r="14"/><circle cx="50" cy="100" r="16"/><circle cx="70" cy="60" r="12"/><circle cx="20" cy="40" r="14"/></g>
+            <g fill="#EA580C"><circle cx="140" cy="160" r="5"/><circle cx="80" cy="170" r="6"/><circle cx="50" cy="100" r="7"/><circle cx="70" cy="60" r="5"/><circle cx="20" cy="40" r="6"/></g>
+        </svg>
+    </div>
+
+    <!-- Canvas cho hiệu ứng pháo giấy -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Nhạc nền -->
+    <audio id="bgm-audio" loop>
+        <!-- Nguồn nhạc vui nhộn, không bản quyền -->
+        <source src="https://assets.mixkit.co/music/preview/mixkit-game-level-music-689.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Nút Bật/Tắt Nhạc (Hiển thị khi vào game) -->
+    <button id="music-toggle" class="hidden fixed top-4 right-4 z-50 bg-yellow-400 hover:bg-yellow-500 text-red-900 p-3 rounded-full shadow-[0_0_15px_rgba(253,224,71,0.5)] hover:scale-110 transition-transform" onclick="toggleMusic()">
+        <svg id="music-icon" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <!-- Icon loa mặc định (đang phát) -->
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5 10v4a2 2 0 002 2h2.586l3.707 3.707a1 1 0 001.707-.707V4.707a1 1 0 00-1.707-.707L9.586 7.707H7a2 2 0 00-2 2z" />
+        </svg>
+    </button>
+
+    <!-- Trang chủ -->
+    <div id="start-screen" class="text-center z-10 flex flex-col items-center justify-center min-h-screen w-full px-4">
+        <h1 class="text-5xl md:text-7xl font-extrabold text-yellow-300 drop-shadow-[0_5px_5px_rgba(0,0,0,0.5)] mb-4">
+            HÁI LỘC ĐẦU NĂM
+        </h1>
+        <h2 class="text-2xl md:text-3xl font-bold text-white mb-8 italic drop-shadow-md">
+            "Mỗi câu trả lời – Một nhành lộc tri thức"
+        </h2>
+        <div class="bg-white/10 p-6 rounded-2xl backdrop-blur-sm border border-yellow-400/30 max-w-2xl text-left mb-8">
+            <h3 class="text-xl text-yellow-300 font-bold mb-2">🌸 Thể lệ trò chơi:</h3>
+            <ul class="list-disc list-inside space-y-2 text-lg">
+                <li>Trên cành mai có 12 phong bao lì xì tương ứng với 12 nhành lộc.</li>
+                <li>Các câu hỏi trải dài từ mức độ: <strong>Nhận biết - Thông hiểu - Vận dụng</strong>.</li>
+                <li>Hãy trả lời thật chính xác để tích lũy điểm số.</li>
+                <li>Đặc biệt: Có 2 Thẻ Lộc May Mắn được giấu ngẫu nhiên!</li>
+            </ul>
+        </div>
+        <button onclick="startGame()" class="bg-gradient-to-r from-yellow-400 to-yellow-600 text-red-900 font-extrabold text-2xl py-4 px-10 rounded-full shadow-[0_0_20px_rgba(253,224,71,0.6)] hover:scale-110 transition-transform duration-300">
+            BẮT ĐẦU CHƠI
+        </button>
+    </div>
+
+    <!-- Màn hình trò chơi -->
+    <div id="game-screen" class="hidden z-10 w-full min-h-screen flex-col items-center py-6 px-4">
+        <div class="w-full max-w-5xl flex justify-between items-center mb-8 bg-red-900/50 p-4 rounded-full border border-yellow-500/50 backdrop-blur-md">
+            <div class="text-yellow-300 font-bold text-xl md:text-2xl">
+                Lộc đã hái: <span id="progress-text" class="text-white">0/12</span>
+            </div>
+            <div class="text-yellow-300 font-bold text-xl md:text-2xl">
+                Điểm số: <span id="score-text" class="text-white text-3xl">0</span>
+            </div>
+        </div>
+
+        <!-- Khu vực cây mai / Lì xì -->
+        <div class="relative w-full max-w-4xl flex-grow flex items-center justify-center">
+            <!-- Vẽ cành mai giả bằng SVG -->
+            <div class="absolute w-full h-full inset-0 flex items-center justify-center -z-10 opacity-80 pointer-events-none">
+                <svg class="w-[120%] h-auto max-h-full drop-shadow-2xl" viewBox="0 0 800 400" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M-50,200 Q200,180 400,220 T850,150" fill="none" stroke="#4a2511" stroke-width="12" stroke-linecap="round"/>
+                    <path d="M200,195 Q250,100 350,80" fill="none" stroke="#4a2511" stroke-width="8" stroke-linecap="round"/>
+                    <path d="M550,210 Q600,300 750,320" fill="none" stroke="#4a2511" stroke-width="10" stroke-linecap="round"/>
+                    <!-- Vài bông hoa trang trí trên cành chính -->
+                    <g fill="#FDE047">
+                        <circle cx="250" cy="100" r="18"/><circle cx="350" cy="80" r="15"/><circle cx="600" cy="300" r="20"/><circle cx="750" cy="320" r="16"/><circle cx="400" cy="220" r="22"/>
+                    </g>
+                    <g fill="#EA580C">
+                        <circle cx="250" cy="100" r="7"/><circle cx="350" cy="80" r="6"/><circle cx="600" cy="300" r="8"/><circle cx="750" cy="320" r="6"/><circle cx="400" cy="220" r="9"/>
+                    </g>
+                </svg>
+            </div>
+
+            <div id="lixi-container" class="grid grid-cols-3 md:grid-cols-4 gap-6 md:gap-12 w-full place-items-center">
+                <!-- Lì xì sẽ được tạo bằng JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Câu hỏi -->
+    <div id="question-modal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+        <div id="modal-content" class="bg-gradient-to-b from-red-50 to-white text-gray-800 w-full max-w-2xl rounded-3xl p-6 md:p-10 shadow-[0_0_40px_rgba(253,224,71,0.5)] border-4 border-yellow-400 transform transition-all scale-95 opacity-0 duration-300 relative">
+            
+            <div id="level-badge" class="absolute -top-5 left-1/2 transform -translate-x-1/2 bg-yellow-500 text-red-900 font-bold py-1 px-6 rounded-full border-2 border-white shadow-md text-sm md:text-base">
+                Mức độ
+            </div>
+
+            <h2 id="question-text" class="text-2xl md:text-3xl font-bold text-red-700 text-center mt-4 mb-8 leading-tight">
+                Nội dung câu hỏi
+            </h2>
+
+            <div id="timer-container" class="hidden text-center mb-4">
+                <span class="text-red-600 font-bold text-xl">⏳ Thời gian: <span id="timer-text" class="text-3xl">30</span>s</span>
+            </div>
+
+            <div id="answer-container" class="space-y-4">
+                <!-- Nội dung trả lời (Nút bấm hoặc Textarea) tạo bằng JS -->
+            </div>
+
+            <!-- Tính năng AI ✨ -->
+            <button id="ai-hint-btn" class="hidden w-full mt-4 bg-blue-100 hover:bg-blue-200 text-blue-800 font-bold py-2 rounded-xl border border-blue-300 transition-colors flex items-center justify-center gap-2" onclick="getAIHint()">
+                ✨ Cô giáo AI gợi ý
+            </button>
+            <div id="ai-hint-container" class="hidden mt-4 bg-blue-50 border-l-4 border-blue-400 p-4 rounded-r-xl shadow-sm">
+                <p class="text-blue-800 text-sm italic"><span class="font-bold">✨ Gợi ý:</span> <span id="ai-hint-text"></span></p>
+            </div>
+
+            <div id="feedback-message" class="hidden text-center font-bold text-2xl mt-6 rounded-xl p-3">
+                <!-- Thông báo đúng sai -->
+            </div>
+
+            <button id="next-btn" class="hidden w-full mt-6 bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl text-xl transition-colors shadow-lg" onclick="closeModal()">
+                Tiếp tục hái lộc
+            </button>
+        </div>
+    </div>
+
+    <!-- Màn hình kết thúc -->
+    <div id="end-screen" class="hidden z-10 flex-col items-center justify-center min-h-screen w-full px-4 text-center">
+        <h1 class="text-5xl md:text-7xl font-extrabold text-yellow-300 drop-shadow-[0_5px_5px_rgba(0,0,0,0.5)] mb-6">
+            NĂM MỚI BÌNH AN!
+        </h1>
+        <div class="bg-white p-8 rounded-3xl shadow-2xl max-w-lg w-full text-red-900 border-4 border-yellow-400">
+            <h2 class="text-3xl font-bold mb-4">Tổng điểm của bạn</h2>
+            <div class="text-7xl font-extrabold text-red-600 mb-6" id="final-score">0</div>
+            <p class="text-lg font-semibold mb-6">Cô giáo chúc em một năm mới tràn đầy năng lượng, học tập xuất sắc và gặt hái nhiều nhành lộc tri thức mới!</p>
+            <button onclick="location.reload()" class="w-full bg-yellow-400 hover:bg-yellow-500 text-red-900 font-bold py-3 rounded-xl text-xl transition-transform hover:scale-105 shadow-md">
+                Chơi lại từ đầu
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- DỮ LIỆU CÂU HỎI ---
+        const questionsData = [
+            // Mức độ Nhận biết
+            { type: 'mc', level: 'Nhận biết', question: 'Tác giả của tác phẩm "Bố của Simon" là người nước nào?', options: ['A. Anh', 'B. Pháp', 'C. Nga', 'D. Mỹ'], correct: 1, points: 10 },
+            { type: 'mc', level: 'Nhận biết', question: 'Truyện ngắn là thể loại gì?', options: ['A. Thơ tự do', 'B. Văn xuôi tự sự', 'C. Kịch bản', 'D. Ký sự'], correct: 1, points: 10 },
+            { type: 'mc', level: 'Nhận biết', question: 'Tác phẩm nào dưới đây là của nhà văn Đỗ Chu?', options: ['A. Làng', 'B. Bồng chanh đỏ', 'C. Lặng lẽ Sa Pa', 'D. Bố của Simon'], correct: 1, points: 10 },
+            { type: 'mc', level: 'Nhận biết', question: 'Từ "long lanh" là từ láy hay từ ghép?', options: ['A. Từ láy', 'B. Từ ghép', 'C. Từ đơn', 'D. Từ tượng thanh'], correct: 0, points: 10 },
+            
+            // Mức độ Thông hiểu
+            { type: 'mc', level: 'Thông hiểu', question: 'Chi tiết "Simon đề nghị bác Phi-líp làm bố mình" thể hiện ý nghĩa gì sâu sắc nhất?', options: ['A. Sự khao khát tình yêu thương gia đình', 'B. Sự bồng bột, ngây thơ của trẻ con', 'C. Để khoe khoang với bạn bè', 'D. Sự sợ hãi trước những lời trêu chọc'], correct: 0, points: 20 },
+            { type: 'mc', level: 'Thông hiểu', question: 'Biện pháp tu từ nào được sử dụng trong câu: "Mặt trời xuống biển như hòn lửa"?', options: ['A. Nhân hoá', 'B. Ẩn dụ', 'C. So sánh', 'D. Hoán dụ'], correct: 2, points: 20 },
+            { type: 'mc', level: 'Thông hiểu', question: 'Điểm khác biệt cốt lõi giữa "Từ đồng âm" và "Từ đa nghĩa" là gì?', options: ['A. Cả hai đều giống âm nhưng khác nghĩa', 'B. Từ đa nghĩa có các nghĩa liên quan nhau, đồng âm thì không', 'C. Từ đồng âm có nghĩa bóng, đa nghĩa có nghĩa đen', 'D. Không có sự khác biệt'], correct: 1, points: 20 },
+            { type: 'mc', level: 'Thông hiểu', question: 'Từ "An Khang" có phải là từ Hán Việt không?', options: ['A. Có', 'B. Không'], correct: 0, points: 20 },
+            
+            // Mức độ Vận dụng
+            { type: 'text', level: 'Vận dụng cao', question: 'Thử thách 30 giây: Hãy đặt 1 câu văn có sử dụng phép "Nhân hoá".', time: 30, points: 30 },
+            { type: 'text', level: 'Vận dụng cao', question: 'Sáng tác: Hãy viết 1 câu chúc Tết có dùng biện pháp "So sánh" hoặc "Ẩn dụ".', time: 0, points: 30 },
+            
+            // Lộc Đặc biệt
+            { type: 'special', level: 'Lộc Đặc Biệt 🌸', question: '🎉 LỘC XUÂN RỰC RỠ 🎉<br><br>Chúc mừng bạn! Bạn được cộng ngay 10 điểm mà không cần trả lời câu hỏi.', points: 10 },
+            { type: 'special', level: 'Lộc Đặc Biệt 🌸', question: '📚 LỘC VĂN CHƯƠNG 📚<br><br>Quyền lực tối thượng! Bạn được quyền chỉ định 1 bạn khác trong lớp trả lời thay mình ở câu hỏi tiếp theo (Nhận ngay 10 điểm may mắn).', points: 10 }
+        ];
+
+        // Trộn ngẫu nhiên câu hỏi
+        let gameQuestions = [...questionsData].sort(() => Math.random() - 0.5);
+        
+        let score = 0;
+        let openedCount = 0;
+        let currentQuestionIndex = -1;
+        let timerInterval;
+
+        // --- ÂM THANH (Web Audio API - Tự sinh, không cần file ngoài) ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playTone(freq, type, duration, vol=0.1) {
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playCorrectSound() {
+            playTone(523.25, 'sine', 0.1); // C5
+            setTimeout(() => playTone(659.25, 'sine', 0.1), 100); // E5
+            setTimeout(() => playTone(783.99, 'sine', 0.3), 200); // G5
+        }
+
+        function playWrongSound() {
+            playTone(300, 'sawtooth', 0.3, 0.2);
+            setTimeout(() => playTone(200, 'sawtooth', 0.4, 0.2), 150);
+        }
+
+        function playSpecialSound() {
+            playTone(440, 'square', 0.1);
+            setTimeout(() => playTone(554, 'square', 0.1), 100);
+            setTimeout(() => playTone(659, 'square', 0.1), 200);
+            setTimeout(() => playTone(880, 'square', 0.4), 300);
+        }
+
+        // --- HIỆU ỨNG PHÁO GIẤY ---
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        let particles = [];
+
+        function createConfetti() {
+            particles = [];
+            for (let i = 0; i < 150; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    w: Math.random() * 10 + 5,
+                    h: Math.random() * 10 + 5,
+                    color: `hsl(${Math.random() * 360}, 100%, 50%)`,
+                    vy: Math.random() * 5 + 2,
+                    vx: Math.random() * 4 - 2,
+                    rot: Math.random() * 360,
+                    rotSpeed: Math.random() * 10 - 5
+                });
+            }
+        }
+
+        function renderConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.y += p.vy;
+                p.x += p.vx;
+                p.rot += p.rotSpeed;
+                if (p.y > canvas.height) p.y = -10;
+                
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot * Math.PI / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+                ctx.restore();
+            });
+            requestAnimationFrame(renderConfetti);
+        }
+        renderConfetti(); // Chạy loop sẵn
+
+        // Tạo hoa mai và hoa đào nền
+        function createFlowers() {
+            for(let i=0; i<30; i++) {
+                let flower = document.createElement('div');
+                let isMai = Math.random() > 0.5;
+                flower.className = `flower ${isMai ? 'mai' : 'dao'}`;
+                let size = Math.random() * 20 + 15; // Kích thước hoa
+                flower.style.width = size + 'px';
+                flower.style.height = size + 'px';
+                flower.style.left = Math.random() * 100 + 'vw';
+                flower.style.animationDuration = Math.random() * 12 + 8 + 's';
+                flower.style.animationDelay = Math.random() * 5 + 's';
+                document.body.appendChild(flower);
+            }
+        }
+
+        // --- QUẢN LÝ NHẠC NỀN ---
+        const bgm = document.getElementById('bgm-audio');
+        bgm.volume = 0.4; // Đặt âm lượng nhạc nền vừa phải (40%)
+        let isMusicPlaying = false;
+
+        const iconPlaying = '<path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5 10v4a2 2 0 002 2h2.586l3.707 3.707a1 1 0 001.707-.707V4.707a1 1 0 00-1.707-.707L9.586 7.707H7a2 2 0 00-2 2z" />';
+        const iconMuted = '<path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /><path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />';
+
+        function toggleMusic() {
+            const icon = document.getElementById('music-icon');
+            if (isMusicPlaying) {
+                bgm.pause();
+                icon.innerHTML = iconMuted;
+                isMusicPlaying = false;
+            } else {
+                bgm.play();
+                icon.innerHTML = iconPlaying;
+                isMusicPlaying = true;
+            }
+        }
+
+        // --- LOGIC TRÒ CHƠI ---
+        function startGame() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('game-screen').classList.add('flex');
+            document.getElementById('music-toggle').classList.remove('hidden'); // Hiện nút nhạc
+            
+            // Tự động bật nhạc khi bắt đầu (đã có tương tác người dùng nên trình duyệt cho phép)
+            toggleMusic();
+            
+            createFlowers();
+            renderLixi();
+        }
+
+        // Icon SVG Lì Xì
+        const lixiSVG = `<svg viewBox="0 0 24 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-16 h-20 md:w-24 md:h-28 drop-shadow-xl"><path d="M2 4C2 2.89543 2.89543 2 4 2H20C21.1046 2 22 2.89543 22 4V28C22 29.1046 21.1046 30 20 30H4C2.89543 30 2 29.1046 2 28V4Z" fill="#DC2626" stroke="#FBBF24" stroke-width="2"/><path d="M2 8L12 16L22 8" stroke="#FBBF24" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16" r="3" fill="#FBBF24"/><text x="12" y="17" fill="#DC2626" font-size="3" font-weight="bold" text-anchor="middle" font-family="sans-serif">LỘC</text></svg>`;
+
+        function renderLixi() {
+            const container = document.getElementById('lixi-container');
+            container.innerHTML = '';
+            gameQuestions.forEach((q, index) => {
+                const btn = document.createElement('div');
+                btn.className = 'lixi-item flex flex-col items-center justify-center';
+                btn.innerHTML = `
+                    ${lixiSVG}
+                    <span class="mt-2 font-bold text-yellow-300 bg-red-900/80 px-3 py-1 rounded-full text-sm">Số ${index + 1}</span>
+                `;
+                // Animation delay tạo cảm giác tự nhiên
+                btn.style.animationDelay = `${Math.random() * 2}s`;
+                btn.onclick = () => openLixi(index, btn);
+                container.appendChild(btn);
+            });
+        }
+
+        function openLixi(index, btnElement) {
+            if (btnElement.classList.contains('lixi-opened')) return;
+            
+            currentQuestionIndex = index;
+            const q = gameQuestions[index];
+            
+            // UI cập nhật
+            document.getElementById('level-badge').innerText = q.level;
+            document.getElementById('question-text').innerHTML = q.question;
+            document.getElementById('feedback-message').classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+            document.getElementById('timer-container').classList.add('hidden');
+            
+            // Reset AI Hint UI
+            document.getElementById('ai-hint-container').classList.add('hidden');
+            document.getElementById('ai-hint-text').innerText = '';
+            const aiBtn = document.getElementById('ai-hint-btn');
+            if (q.type !== 'special') {
+                aiBtn.classList.remove('hidden');
+                aiBtn.disabled = false;
+                aiBtn.innerHTML = '✨ Cô giáo AI gợi ý';
+            } else {
+                aiBtn.classList.add('hidden');
+            }
+            
+            const ansContainer = document.getElementById('answer-container');
+            ansContainer.innerHTML = '';
+
+            if (q.type === 'mc') {
+                q.options.forEach((opt, i) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'w-full text-left bg-white hover:bg-yellow-100 border-2 border-gray-200 hover:border-yellow-400 text-gray-800 font-semibold py-3 px-6 rounded-xl transition-all duration-200 shadow-sm text-lg';
+                    btn.innerText = opt;
+                    btn.onclick = () => checkAnswer(i, btnElement);
+                    ansContainer.appendChild(btn);
+                });
+            } else if (q.type === 'text') {
+                const textarea = document.createElement('textarea');
+                textarea.className = 'w-full border-2 border-gray-300 rounded-xl p-4 text-lg focus:border-yellow-500 focus:outline-none';
+                textarea.rows = 4;
+                textarea.placeholder = "Nhập câu trả lời của em vào đây...";
+                textarea.id = "text-answer";
+                ansContainer.appendChild(textarea);
+
+                const submitBtn = document.createElement('button');
+                submitBtn.className = 'w-full mt-4 bg-yellow-500 hover:bg-yellow-600 text-red-900 font-bold py-3 rounded-xl text-xl shadow-md transition-colors';
+                submitBtn.innerText = "Gửi câu trả lời";
+                submitBtn.onclick = () => checkTextAnswer(btnElement);
+                ansContainer.appendChild(submitBtn);
+
+                if (q.time > 0) {
+                    startTimer(q.time, btnElement);
+                }
+            } else if (q.type === 'special') {
+                playSpecialSound();
+                createConfetti();
+                ansContainer.innerHTML = `<div class="text-center text-lg text-gray-700 italic">Wow! Thật may mắn!</div>`;
+                showFeedback(true, `Nhận được ${q.points} điểm!`);
+                updateScore(q.points);
+                btnElement.classList.add('lixi-opened');
+                openedCount++;
+                document.getElementById('next-btn').classList.remove('hidden');
+            }
+
+            // Hiển thị modal
+            const modal = document.getElementById('question-modal');
+            const content = document.getElementById('modal-content');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function startTimer(seconds, btnElement) {
+            document.getElementById('timer-container').classList.remove('hidden');
+            const timerText = document.getElementById('timer-text');
+            timerText.innerText = seconds;
+            
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                seconds--;
+                timerText.innerText = seconds;
+                if (seconds <= 0) {
+                    clearInterval(timerInterval);
+                    document.getElementById('text-answer').disabled = true;
+                    showFeedback(false, "Hết thời gian!");
+                    playWrongSound();
+                    btnElement.classList.add('lixi-opened');
+                    openedCount++;
+                    document.getElementById('next-btn').classList.remove('hidden');
+                    document.getElementById('ai-hint-btn').classList.add('hidden');
+                }
+            }, 1000);
+        }
+
+        function checkAnswer(selectedIndex, btnElement) {
+            const q = gameQuestions[currentQuestionIndex];
+            const buttons = document.getElementById('answer-container').querySelectorAll('button');
+            
+            buttons.forEach(b => b.disabled = true); // Khóa nút
+
+            if (selectedIndex === q.correct) {
+                buttons[selectedIndex].classList.replace('bg-white', 'bg-green-500');
+                buttons[selectedIndex].classList.replace('text-gray-800', 'text-white');
+                showFeedback(true, `Chính xác! +${q.points} điểm`);
+                playCorrectSound();
+                createConfetti();
+                updateScore(q.points);
+            } else {
+                buttons[selectedIndex].classList.replace('bg-white', 'bg-red-500');
+                buttons[selectedIndex].classList.replace('text-gray-800', 'text-white');
+                buttons[q.correct].classList.replace('bg-white', 'bg-green-200'); // Hiện đáp án đúng
+                showFeedback(false, "Chưa chính xác rồi!");
+                playWrongSound();
+                document.getElementById('modal-content').classList.add('shake');
+                setTimeout(() => document.getElementById('modal-content').classList.remove('shake'), 400);
+            }
+
+            btnElement.classList.add('lixi-opened');
+            openedCount++;
+            document.getElementById('next-btn').classList.remove('hidden');
+            document.getElementById('ai-hint-btn').classList.add('hidden');
+        }
+
+        // --- GEMINI API INTEGRATION ✨ ---
+        const apiKey = ""; // Set automatically by environment
+        
+        async function callGemini(prompt, systemPrompt, expectJson = false) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+            
+            if (expectJson) {
+                payload.generationConfig = {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            isCorrect: { type: "BOOLEAN" },
+                            feedback: { type: "STRING" }
+                        }
+                    }
+                };
+            }
+
+            const retries = 5;
+            const delays = [1000, 2000, 4000, 8000, 16000];
+            
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
+                    const data = await response.json();
+                    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                    return expectJson ? JSON.parse(text) : text;
+                } catch (error) {
+                    if (i === retries - 1) throw error;
+                    await new Promise(resolve => setTimeout(resolve, delays[i]));
+                }
+            }
+        }
+
+        async function getAIHint() {
+            const q = gameQuestions[currentQuestionIndex];
+            const btn = document.getElementById('ai-hint-btn');
+            const hintContainer = document.getElementById('ai-hint-container');
+            const hintText = document.getElementById('ai-hint-text');
+
+            btn.disabled = true;
+            btn.innerHTML = "✨ AI đang suy nghĩ...";
+
+            try {
+                const sysPrompt = "Bạn là giáo viên Ngữ Văn đang hỗ trợ học sinh chơi game. Hãy đưa ra 1 gợi ý cực kỳ ngắn gọn (1 câu) để giúp học sinh tư duy. TUYỆT ĐỐI KHÔNG đọc thẳng đáp án.";
+                const prompt = `Câu hỏi: ${q.question}. ${q.options ? 'Các đáp án: ' + q.options.join(', ') : ''}`;
+                
+                const hint = await callGemini(prompt, sysPrompt, false);
+                
+                btn.classList.add('hidden');
+                hintContainer.classList.remove('hidden');
+                hintText.innerText = hint;
+            } catch (error) {
+                btn.innerHTML = "✨ AI đang bận, em tự cố gắng nhé!";
+                btn.disabled = false;
+            }
+        }
+
+        async function checkTextAnswer(btnElement) {
+            clearInterval(timerInterval);
+            const text = document.getElementById('text-answer').value.trim();
+            const q = gameQuestions[currentQuestionIndex];
+            
+            if (text.length < 2) return;
+
+            document.getElementById('text-answer').disabled = true;
+            const submitBtn = document.querySelector('#answer-container button');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '✨ AI đang chấm điểm...';
+
+            try {
+                const prompt = `Yêu cầu: "${q.question}".\nBài làm của học sinh: "${text}"`;
+                const sysPrompt = "Bạn là giáo viên Ngữ Văn. Hãy chấm điểm câu trả lời của học sinh. Nếu học sinh viết đúng/sáng tạo/áp dụng đúng biện pháp tu từ được yêu cầu, isCorrect = true. feedback là nhận xét ngắn gọn (1 câu) để khen ngợi và giải thích nhanh vì sao đúng/sai.";
+                
+                const result = await callGemini(prompt, sysPrompt, true);
+                
+                if (result.isCorrect) {
+                    showFeedback(true, `✨ AI nhận xét: ${result.feedback} (+${q.points} điểm)`);
+                    playCorrectSound();
+                    createConfetti();
+                    updateScore(q.points);
+                } else {
+                    showFeedback(false, `✨ AI nhận xét: ${result.feedback}`);
+                    playWrongSound();
+                    document.getElementById('modal-content').classList.add('shake');
+                    setTimeout(() => document.getElementById('modal-content').classList.remove('shake'), 400);
+                }
+            } catch (error) {
+                if (text.length > 5) {
+                    showFeedback(true, `Rất tốt! (+${q.points} điểm)`);
+                    playCorrectSound();
+                    createConfetti();
+                    updateScore(q.points);
+                } else {
+                    showFeedback(false, "Câu trả lời chưa đạt.");
+                    playWrongSound();
+                }
+            }
+
+            btnElement.classList.add('lixi-opened');
+            openedCount++;
+            document.getElementById('next-btn').classList.remove('hidden');
+            document.getElementById('ai-hint-btn').classList.add('hidden');
+        }
+
+        function showFeedback(isCorrect, text) {
+            const fb = document.getElementById('feedback-message');
+            fb.classList.remove('hidden', 'bg-green-100', 'text-green-700', 'bg-red-100', 'text-red-700');
+            if (isCorrect) {
+                fb.classList.add('bg-green-100', 'text-green-700');
+            } else {
+                fb.classList.add('bg-red-100', 'text-red-700');
+            }
+            fb.innerText = text;
+        }
+
+        function updateScore(points) {
+            score += points;
+            document.getElementById('score-text').innerText = score;
+        }
+
+        function closeModal() {
+            clearInterval(timerInterval);
+            particles = []; // Tắt pháo giấy
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const content = document.getElementById('modal-content');
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            
+            setTimeout(() => {
+                document.getElementById('question-modal').classList.add('hidden');
+                document.getElementById('progress-text').innerText = `${openedCount}/12`;
+                
+                // Kiểm tra kết thúc game
+                if (openedCount >= 12) {
+                    setTimeout(endGame, 500);
+                }
+            }, 300);
+        }
+
+        function endGame() {
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('flex');
+            document.getElementById('music-toggle').classList.add('hidden'); // Ẩn nút nhạc
+            
+            // Dừng nhạc nền để nhường chỗ cho nhạc chiến thắng
+            if (isMusicPlaying) {
+                toggleMusic();
+            }
+
+            const endScreen = document.getElementById('end-screen');
+            endScreen.classList.remove('hidden');
+            endScreen.classList.add('flex');
+            
+            document.getElementById('final-score').innerText = score;
+            playCorrectSound();
+            createConfetti();
+        }
+    </script>
+</body>
+</html>
